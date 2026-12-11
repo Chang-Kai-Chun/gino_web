@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gino｜Series</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Noto+Serif+TC:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/journal.css">
+<link rel="stylesheet" href="../css/series.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="../index.html">GINO</a>
+  <nav>
+    <a href="../index.html">About</a>
+    <a class="current" href="index.html">Photography</a>
+    <a href="../journal/index.html">Journal</a>
+  </nav>
+</header>
+
+<section class="section j-entry s-entry" style="min-height:100vh; padding-top:110px">
+  <div class="s-head"><a class="j-back" href="series.html">← Series</a></div>
+  <div id="entry"></div>
+</section>
+
+<footer class="site-footer"><p>所有照片與影片僅供展示，請勿用於商業專案。© Gino</p></footer>
+<script src="../data/series.js"></script>
+<script src="../js/journal-render.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get("id");
+const s = (window.SERIES || []).find((x) => x.id === id);
+const box = document.getElementById("entry");
+const esc = JournalRender.esc;
+if (!s) {
+  box.innerHTML = '<p class="s-head" style="color:var(--muted)">This series could not be found.</p>';
+} else {
+  document.title = "Gino｜" + s.title;
+  const meta = [s.date, s.place].filter(Boolean).map(esc).join(" · ");
+  // credits are "role：name" lines; a line without a role is listed under "Credits"
+  const rows = [];
+  if (s.model) rows.push(["Model", s.model]);
+  for (const c of s.credits || []) {
+    const m = c.match(/^(.+?)[：:]\s*(.+)$/);
+    rows.push(m ? [m[1], m[2]] : ["Credits", c]);
+  }
+  box.innerHTML =
+    `<div class="s-head">${meta ? `<p class="eyebrow">${meta}</p>` : ""}<h1>${esc(s.title)}</h1>` +
+    (s.summary ? `<p class="j-summary">${esc(s.summary)}</p>` : "") + `</div>` +
+    `<div class="j-article" id="article"></div>` +
+    (rows.length ? `<dl class="s-credits">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : "") +
+    `<div class="s-end"><a class="btn" href="series.html">← Back to Series</a></div>`;
+  const tag = document.createElement("script");
+  tag.src = "../data/series-" + s.id + ".js";
+  tag.onload = () => {
+    const img = (im) => {
+      const base = `../images/series/${s.id}/${im.n}`;
+      return { src: `${base}-800.webp`, srcset: `${base}-800.webp 800w, ${base}-1600.webp 1600w` };
+    };
+    document.getElementById("article").innerHTML = window.ARTICLE.blocks.map((b) => JournalRender.block(b, img)).join("");
+  };
+  document.body.appendChild(tag);
+}
+</script>
+<script src="../js/transition.js"></script>
+</body>
+</html>

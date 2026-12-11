@@ -1,0 +1,56 @@
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --text: #1c2227;
+  --muted: #6b7680;
+  --line: #d9dfe4;
+  --accent: #2f6fe4;
+  --warm: #e8a36b;
+  --gutter: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "Noto Serif TC", sans-serif;
+  line-height: 1.7;
+}
+a { color: inherit; }
+img { max-width: 100%; }
+
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 10;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px var(--gutter);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(8px);
+}
+.logo { font-weight: 500; letter-spacing: .3em; text-decoration: none; }
+.nav nav { display: flex; gap: 22px; font-size: 14px; }
+.nav nav a { text-decoration: none; color: var(--muted); }
+.nav nav a:hover, .nav nav a.current { color: var(--text); }
+
+.eyebrow { color: var(--accent); letter-spacing: .25em; text-transform: uppercase; font-size: 12px; }
+h1, h2, h3, h4 { font-family: "Noto Serif TC", serif; font-weight: 600; }
+
+.section { padding: 80px var(--gutter); }
+.section > * { max-width: 1000px; margin-left: auto; margin-right: auto; }
+.section h2 { font-size: 26px; margin-bottom: 6px; }
+.section h2 .en { display: block; font-family: "Inter", sans-serif; font-weight: 400; font-size: 12px; letter-spacing: .25em; text-transform: uppercase; color: var(--accent); }
+
+.site-footer { padding: 40px var(--gutter); text-align: center; color: var(--muted); font-size: 13px; }
+
+@media (max-width: 600px) {
+  .nav nav { gap: 14px; font-size: 13px; }
+  .section { padding: 56px var(--gutter); }
+}
+
+/* page transitions (see js/transition.js) */
+body { animation: page-in .5s ease both; }
+body.leaving { opacity: 0; transition: opacity .3s ease; }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  body { animation: none; }
+  body.leaving { transition: none; }
+}

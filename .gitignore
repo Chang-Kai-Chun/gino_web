@@ -1,0 +1,30 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Original photos (large, kept local)
+photos_original/
+
+# Layout editor thumbnails and layout.json backups
+.cache/
+
+#Gino personal file
+ig_output/
+
+# Internal notes and work docs (kept local, not published)
+log.md
+CLAUDE.md
+claude.md
+photo_name.md
+design.md
+
+# Editor settings
+.vscode/
+.claude/

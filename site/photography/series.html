@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gino｜Series</title>
+<meta name="description" content="Gino（蠟燭先生）的攝影專題。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Noto+Serif+TC:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/journal.css">
+<link rel="stylesheet" href="../css/series.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="../index.html">GINO</a>
+  <nav>
+    <a href="../index.html">About</a>
+    <a class="current" href="index.html">Photography</a>
+    <a href="../journal/index.html">Journal</a>
+  </nav>
+</header>
+
+<section class="section s-page">
+  <div class="s-wrap">
+    <a class="j-back" href="index.html">← Photography</a>
+    <p class="eyebrow">Photography</p>
+    <h1>Series</h1>
+    <p class="s-intro">Photo stories, one project at a time.</p>
+    <div class="s-rows" id="list"></div>
+  </div>
+</section>
+
+<footer class="site-footer"><p>所有照片與影片僅供展示，請勿用於商業專案。© Gino</p></footer>
+<script src="../data/series.js"></script>
+<script src="../js/series-cards.js"></script>
+<script>
+const items = window.SERIES || [];
+const box = document.getElementById("list");
+if (items.length) SeriesCards.mount(box, items, 380);
+else box.innerHTML = '<p class="s-empty">Coming soon.</p>';
+</script>
+<script src="../js/transition.js"></script>
+</body>
+</html>

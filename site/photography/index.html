@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gino｜攝影</title>
+  <meta name="description" content="Gino（蠟燭先生）的攝影作品：Stage、Event、Sports、Portrait。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Noto+Serif+TC:wght@400;600&amp;display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/photography.css">
+  <link rel="stylesheet" href="../css/series.css">
+</head>
+
+<body>
+  <header class="nav">
+    <a class="logo" href="../index.html">GINO</a>
+    <nav>
+      <a href="../index.html">About</a>
+      <a class="current" href="index.html">Photography</a>
+      <a href="../journal/index.html">Journal</a>
+    </nav>
+  </header>
+
+  <section class="p-hero">
+    <div class="p-hero-img on" id="hero-a"></div>
+    <div class="p-hero-img" id="hero-b"></div>
+    <div class="p-hero-text">
+      <p class="p-hero-cap" id="hero-cap"></p>
+      <div class="tabs" id="tabs" role="tablist"></div>
+    </div>
+  </section>
+
+  <section class="gallery" id="gallery">
+    <div id="view"></div>
+  </section>
+
+  <section class="p-series" id="series" hidden>
+    <h2>Series</h2>
+    <p class="sub">Photo stories</p>
+    <div class="s-rows" id="series-latest"></div>
+    <a class="more" href="series.html">View all →</a>
+  </section>
+
+  <section class="pricelist" id="pricelist">
+    <h2>Pricelist</h2>
+    <p class="sub">歡迎聯絡討論合作、互惠</p>
+    <div class="price-row head"><span>項目</span><span>單位</span><span>內容</span><span>價格</span></div>
+    <div class="price-row">
+      <span class="item">活動紀錄</span><span class="unit">2小時</span>
+      <span class="desc">研討會、聚會、市集活動等各式活動平面拍攝。出圖皆會調光調色，活動48小時內出圖(急件需加價，額外討論)，拍攝超時以每小時1500元計費。不提供毛片。</span>
+      <span class="price">2400元起</span>
+    </div>
+    <div class="price-row">
+      <span class="item">運動攝影</span><span class="unit">3小時</span>
+      <span class="desc">籃球、羽球、排球等各式運動攝影。拍攝皆會調光調色，活動48小時內出圖，出圖約30-40張/小時。拍攝超時以每小時500元計費。不提供毛片。</span>
+      <span class="price">1500元起</span>
+    </div>
+    <div class="price-row">
+      <span class="item">人像攝影</span><span class="unit">2小時</span>
+      <span class="desc">各式人像委託、情侶寫真、學士服拍攝，調色精修12張。互惠拍攝、學士服拍攝等歡迎私訊合作。不提供毛片。</span>
+      <span class="price">另洽</span>
+    </div>
+    <div class="price-row">
+      <span class="item">影像專案</span><span class="unit">-</span>
+      <span class="desc">形象片拍攝、活動影片、短影音製作。可先進行拍攝討論，內容含字卡製作、字幕。</span>
+      <span class="price">另洽</span>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <h2>合作聯絡</h2>
+    <p>
+      <a href="mailto:candlestick0102@gmail.com">candlestick0102@gmail.com</a> ·
+      <a href="https://www.instagram.com/mr.candle_._/" target="_blank" rel="noopener">Instagram</a> ·
+      <a href="https://www.behance.net/98fb08d0" target="_blank" rel="noopener">Behance</a>
+    </p>
+  </section>
+
+  <footer class="site-footer">
+    <p>所有照片與影片僅供展示，請勿用於商業專案。© Gino</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="close" aria-label="關閉">×</button>
+    <img alt="">
+  </div>
+
+  <script src="../js/transition.js"></script>
+  <script src="../data/photos.js"></script>
+  <script src="../data/projects.js"></script>
+  <script src="photography.js"></script>
+  <script src="../data/series.js"></script>
+  <script src="../js/series-cards.js"></script>
+  <script>
+    // Series block: latest 3 (hidden until there is at least one series)
+    if ((window.SERIES || []).length) {
+      document.getElementById("series").hidden = false;
+      SeriesCards.mount(document.getElementById("series-latest"), window.SERIES.slice(0, 3), 320);
+    }
+  </script>
+</body>
+
+</html>

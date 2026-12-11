@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>排版工具</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Noto+Serif+TC:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site/css/base.css">
+<link rel="stylesheet" href="/site/css/journal.css">
+<link rel="stylesheet" href="/static/editor.css">
+</head>
+<body class="ed">
+<header class="ed-top">
+  <strong class="ed-brand">排版工具</strong>
+  <select id="journal" title="選擇札記或攝影專題"></select>
+  <span id="warn" class="ed-warn"></span>
+  <div class="ed-tools">
+    <button id="undo" title="復原（Ctrl+Z）">↶ 復原</button>
+    <button id="redo" title="重做（Ctrl+Y）">↷ 重做</button>
+    <div class="ed-seg ed-zoom" id="zoom">
+      <button data-z="out" title="縮小（Ctrl+滾輪）">－</button>
+      <button data-z="reset" id="zoomval" title="回到 100%（Ctrl+0）">75%</button>
+      <button data-z="in" title="放大（Ctrl+滾輪）">＋</button>
+      <button data-z="fit" title="依中央區塊寬度自動縮放">符合寬度</button>
+    </div>
+    <div class="ed-seg" id="viewmode">
+      <button data-v="desk" class="on">桌機</button>
+      <button data-v="phone">手機</button>
+    </div>
+    <span id="status" class="ed-status"></span>
+    <button id="save" class="ed-primary" title="Ctrl+S">儲存</button>
+  </div>
+</header>
+
+<main class="ed-main">
+  <aside class="ed-lib" id="libpane">
+    <div class="ed-lib-head">
+      <span>照片庫 <small id="libcount"></small></span>
+      <button id="reload" title="重新讀取 pic 資料夾">↻</button>
+    </div>
+    <div class="ed-seg ed-lib-filter" id="libfilter">
+      <button data-f="all" class="on">全部</button>
+      <button data-f="unused">未使用</button>
+      <button data-f="used">已使用</button>
+    </div>
+    <div id="lib" class="ed-lib-grid"></div>
+    <p class="ed-hint" id="libhint"></p>
+  </aside>
+  <div class="ed-split" data-side="lib" title="拖曳調整寬度，雙擊回到預設"></div>
+
+  <section class="ed-canvas" id="canvas">
+    <div class="ed-paper" id="paper">
+      <div class="j-entry">
+        <div class="ed-meta" id="meta"></div>
+        <div class="j-article" id="draft"></div>
+        <div class="ed-add" id="addbar">
+          <span>新增：</span>
+          <button data-add="h1">大標</button><button data-add="h2">小標</button><button data-add="h3">小小標</button>
+          <button data-add="p">段落</button><button data-add="ul">清單</button><button data-add="hr">分隔線</button>
+          <button data-add="img">照片框</button>
+        </div>
+      </div>
+      <div class="ed-ind" id="ind"></div>
+    </div>
+  </section>
+  <div class="ed-split" data-side="panel" title="拖曳調整寬度，雙擊回到預設"></div>
+
+  <aside class="ed-panel" id="panel"></aside>
+</main>
+
+<div class="ed-menu" id="menu"></div>
+<div class="ed-toast" id="toast"></div>
+
+<script src="/site/js/journal-render.js"></script>
+<script src="/static/editor.js"></script>
+</body>
+</html>

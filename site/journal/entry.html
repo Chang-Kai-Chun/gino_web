@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gino｜札記</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Noto+Serif+TC:wght@400;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/journal.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="../index.html">GINO</a>
+  <nav>
+    <a href="../index.html">About</a>
+    <a href="../photography/index.html">Photography</a>
+    <a class="current" href="index.html">Journal</a>
+  </nav>
+</header>
+
+<section class="section j-entry" style="min-height:100vh; padding-top:110px">
+  <a class="j-back" href="index.html">← Journal</a>
+  <div id="entry"></div>
+</section>
+
+<footer class="site-footer"><p>© Gino</p></footer>
+<script src="../data/journal.js"></script>
+<script src="../js/journal-render.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get("id");
+const e = (window.JOURNAL || []).find((x) => x.id === id);
+const box = document.getElementById("entry");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+if (!e) {
+  box.innerHTML = '<p style="color:var(--muted)">找不到這篇札記。</p>';
+} else if (e.type === "article") {
+  document.title = "Gino｜" + e.title;
+  box.innerHTML = `<p class="eyebrow">${esc(e.date)}</p><h1>${esc(e.title)}</h1><div class="j-article" id="article"></div>`;
+  const s = document.createElement("script");
+  s.src = "../data/journal-" + e.id + ".js";
+  s.onload = () => {
+    const img = (im) => {
+      const base = `../images/proj3/${e.id}/${im.n}`;
+      return { src: `${base}-800.webp`, srcset: `${base}-800.webp 800w, ${base}-1600.webp 1600w` };
+    };
+    document.getElementById("article").innerHTML = window.ARTICLE.blocks.map((b) => JournalRender.block(b, img)).join("");
+  };
+  document.body.appendChild(s);
+} else {
+  document.title = "Gino｜" + e.title;
+  const url = "../" + e.pdf;
+  box.innerHTML =
+    `<p class="eyebrow">${esc(e.date)}</p><h1>${esc(e.title)}</h1><p class="j-summary">${esc(e.summary)}</p>` +
+    `<div class="j-actions"><a class="btn" href="${url}" target="_blank" rel="noopener">Open PDF ↗</a>` +
+    `<a class="btn" href="${url}" download>Download (${e.size_mb} MB)</a></div>` +
+    `<iframe class="j-viewer" src="${url}#view=FitH" title="${esc(e.title)}"></iframe>`;
+}
+</script>
+<script src="../js/transition.js"></script>
+</body>
+</html>

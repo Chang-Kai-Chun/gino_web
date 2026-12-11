@@ -1,0 +1,20 @@
+[project]
+name = "gino-web"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Gino", email = "7114065027@smail.nchu.edu.tw" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "pillow>=13.0.0",
+    "pymupdf>=2.0",
+]
+
+[project.scripts]
+gino-web = "gino_web:main"
+
+[build-system]
+requires = ["uv_build>=0.12.17,<0.13.0"]
+build-backend = "uv_build"
