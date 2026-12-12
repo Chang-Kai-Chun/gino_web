@@ -747,7 +747,7 @@ async function save() {
     }
     renderMetaState();
   } catch (err) {
-    toast("儲存失敗：" + err.message + "（排版工具的終端機還開著嗎？）");
+    toast("儲存失敗：" + err.message + "（網站工具還開著嗎？）");
   } finally {
     S.saving = false;
     updateStatus();

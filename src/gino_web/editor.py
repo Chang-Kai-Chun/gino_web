@@ -1,9 +1,10 @@
-"""Local layout editor for journals (子計畫 3) and photo series (子計畫 2): `uv run gino-web editor`.
+"""網站工具 (double-click 網站工具.bat, or `uv run gino-web editor`).
 
-Serves a small web app at http://127.0.0.1:8765 that edits <folder>/layout.json and <folder>/info.md for
-photos_original/proj3/<札記>/ and photos_original/proj2/series/<專題>/.
-Photos come from <folder>/pic/; thumbnails are cached in .cache/editor/ (originals are never touched).
-The draft is rendered with the site's own CSS and site/js/journal-render.js.
+Serves a small web app at http://127.0.0.1:8765 with these tabs:
+- 排版: edits <folder>/layout.json and <folder>/info.md for photos_original/proj3/<札記>/ and
+  photos_original/proj2/series/<專題>/. Photos come from <folder>/pic/; thumbnails are cached in .cache/editor/
+  (originals are never touched). The draft is rendered with the site's own CSS and site/js/journal-render.js.
+- 照片 / 更新網站 / 預覽 / 發布: see tools.py (photo_name.md, optimize, site/ preview, git commit + push).
 """
 
 import hashlib
@@ -21,7 +22,8 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from PIL import Image, ImageOps
 
-from . import EXTS, ID_RE, LAYOUT, ROOT, SERIES_DIR, SRC_DIR, journal_id, oriented_size, parse_info
+from . import EXTS, ID_RE, LAYOUT, PROJ2_CATEGORIES, ROOT, SERIES_DIR, SRC_DIR, journal_id, oriented_size, parse_info
+from . import tools
 
 VAULT = SRC_DIR / "proj3"
 BASES = {"proj3": VAULT, "series": SERIES_DIR}  # key prefix -> folder holding one subfolder per entry
@@ -38,6 +40,7 @@ BACKUPS = ROOT / ".cache" / "editor-backups"
 PIC = "pic"
 THUMB_SIZES = {"s": 360, "l": 1400}
 PORT = 8765
+HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}  # other websites must not be able to drive this tool
 
 mimetypes.add_type("text/javascript", ".js")  # Windows' registry sometimes maps .js to text/plain
 mimetypes.add_type("text/css", ".css")
@@ -238,11 +241,49 @@ class Handler(BaseHTTPRequestHandler):
             ctype += "; charset=utf-8"
         self.send(200, path.read_bytes(), ctype, cache)
 
+    def allowed(self, post: bool) -> bool:
+        """Only this tool's own page may use it: checks Host (DNS rebinding) and, for POST, Origin (other sites)."""
+        ok = self.headers.get("Host", "") in HOSTS
+        origin = self.headers.get("Origin")
+        if post and origin and origin.removeprefix("http://") not in HOSTS:
+            ok = False
+        if not ok:
+            self.send(403, b"forbidden", "text/plain")
+        return ok
+
+    def body(self) -> dict:
+        data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        if not isinstance(data, dict):
+            raise ValueError("body")
+        return data
+
     def do_GET(self):
+        if not self.allowed(post=False):
+            return
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
         path = unquote(url.path)
         try:
+            if path == "/api/info":
+                return self.json({"live": tools.live_url()})
+            if path == "/api/photos":
+                return self.json(tools.photos_data())
+            if path == "/api/pthumb":
+                cat = q.get("c", "")
+                src = inside(SRC_DIR / "proj2" / cat, q.get("f", "")) if cat in PROJ2_CATEGORIES else None
+                if src is None or src.suffix.lower() not in EXTS:
+                    return self.send(404, b"not found", "text/plain")
+                return self.file(thumbnail(src, "s"), cache=True)
+            if path == "/api/job":
+                job = tools.JOBS.get(q.get("name", ""))
+                return self.json(job.view() if job else {"running": False, "lines": [], "none": True})
+            if path == "/api/state":
+                running = next((j.name for j in tools.JOBS.values() if j.running), None)
+                return self.json({"stale": tools.source_changes(), "last": tools.LAST_OPTIMIZE or None, "running": running})
+            if path == "/api/git":
+                return self.json(tools.git_status())
+            if path == "/api/deploy":
+                return self.json(tools.deploy_status(q.get("sha", "")))
             if path in ("/", "/index.html"):
                 return self.file(STATIC / "index.html")
             if path.startswith("/static/"):
@@ -265,8 +306,31 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def do_POST(self):
+        if not self.allowed(post=True):
+            return
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
+        try:
+            if url.path == "/api/photos":
+                cats = self.body().get("cats")
+                if not isinstance(cats, list):
+                    raise ValueError("cats")
+                tools.save_photo_names(cats)
+                return self.json({"ok": True, "saved": time.strftime("%H:%M:%S")})
+            if url.path == "/api/optimize":
+                tools.start_job("optimize", tools.run_optimize)
+                return self.json({"ok": True})
+            if url.path == "/api/publish":
+                tools.start_job("publish", tools.run_publish, str(self.body().get("message") or ""))
+                return self.json({"ok": True})
+            if url.path == "/api/shutdown":
+                self.json({"ok": True})
+                threading.Thread(target=self.server.shutdown, daemon=True).start()
+                return
+        except RuntimeError as e:  # another job is running
+            return self.json({"error": str(e)}, 409)
+        except (ValueError, json.JSONDecodeError):
+            return self.json({"error": "資料格式錯誤"}, 400)
         if url.path != "/api/save":
             return self.send(404, b"not found", "text/plain")
         key = q.get("j", "")
@@ -296,13 +360,19 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve() -> None:
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = f"http://127.0.0.1:{PORT}/"
-    print(f"排版工具：{url}（Ctrl+C 結束）")
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    except OSError:  # already running (e.g. 網站工具.bat double-clicked twice): just open the page again
+        print(f"網站工具已經在執行：{url}")
+        webbrowser.open(url)
+        return
+    print(f"網站工具：{url}（在網頁按「關閉工具」或 Ctrl+C 結束）")
     threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\n已結束排版工具")
+        pass
     finally:
         server.server_close()
+        print("已結束網站工具")

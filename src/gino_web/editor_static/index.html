@@ -3,17 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>排版工具</title>
+<title>網站工具</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;family=Noto+Serif+TC:wght@400;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site/css/base.css">
 <link rel="stylesheet" href="/site/css/journal.css">
 <link rel="stylesheet" href="/static/editor.css">
+<link rel="stylesheet" href="/static/tools.css">
 </head>
 <body class="ed">
 <header class="ed-top">
-  <strong class="ed-brand">排版工具</strong>
+  <strong class="ed-brand">網站工具</strong>
+  <nav class="ed-seg tl-tabs" id="tabs">
+    <button data-tab="layout" class="on">排版</button>
+    <button data-tab="photos">照片</button>
+    <button data-tab="update">更新網站</button>
+    <button data-tab="preview">預覽</button>
+    <button data-tab="publish">發布</button>
+  </nav>
+  <div class="tl-layoutbar" id="layoutbar">
   <select id="journal" title="選擇札記或攝影專題"></select>
   <span id="warn" class="ed-warn"></span>
   <div class="ed-tools">
@@ -32,6 +41,8 @@
     <span id="status" class="ed-status"></span>
     <button id="save" class="ed-primary" title="Ctrl+S">儲存</button>
   </div>
+  </div>
+  <button id="quit" class="tl-quit" title="存檔後結束網站工具">關閉工具</button>
 </header>
 
 <main class="ed-main">
@@ -70,10 +81,61 @@
   <aside class="ed-panel" id="panel"></aside>
 </main>
 
+<!-- 照片：photo_name.md -->
+<section class="tl-page tl-photos" data-page="photos" hidden>
+  <aside class="tl-cats" id="pcats"></aside>
+  <div class="tl-pmain">
+    <div class="tl-phead">
+      <h2 id="ptitle">照片</h2>
+      <span class="ed-status" id="pstatus"></span>
+      <button id="psave" class="ed-primary" title="Ctrl+S">儲存照片說明</button>
+    </div>
+    <div id="pbody"></div>
+  </div>
+</section>
+
+<!-- 更新網站：optimize -->
+<section class="tl-page" data-page="update" hidden>
+  <div class="tl-wrap">
+    <h2>更新網站</h2>
+    <p class="tl-lead">把 photos_original 的照片、札記、攝影專題轉成網站用的檔案（optimize）。更新後到「預覽」看結果，沒問題再到「發布」。</p>
+    <div id="ustate"></div>
+    <p><button id="urun" class="ed-primary tl-big">開始更新</button></p>
+    <div id="urem"></div>
+    <pre class="tl-log" id="ulog" hidden></pre>
+  </div>
+</section>
+
+<!-- 預覽：site/ -->
+<section class="tl-page tl-preview" data-page="preview" hidden>
+  <div class="tl-pvbar">
+    <div class="ed-seg" id="pvmode"><button data-v="desk" class="on">桌機</button><button data-v="phone">手機</button></div>
+    <button id="pvreload">↻ 重新整理</button>
+    <button id="pvhome">回首頁</button>
+    <button id="pvtab">在新分頁開啟</button>
+    <button id="pvlive">開啟線上網站</button>
+    <span class="tl-note">這裡是本機的網站；修改後要先「更新網站」才看得到。</span>
+  </div>
+  <div class="tl-pvframe"><iframe id="pvframe" title="網站預覽"></iframe></div>
+</section>
+
+<!-- 發布：git commit + push -->
+<section class="tl-page" data-page="publish" hidden>
+  <div class="tl-wrap">
+    <h2>發布</h2>
+    <p class="tl-lead">把這台電腦上的修改上傳到 GitHub，網站約 1～2 分鐘後自動更新。</p>
+    <div id="gwarn"></div>
+    <div id="gbody"></div>
+    <pre class="tl-log" id="glog" hidden></pre>
+    <div id="gdeploy"></div>
+  </div>
+</section>
+
 <div class="ed-menu" id="menu"></div>
 <div class="ed-toast" id="toast"></div>
 
 <script src="/site/js/journal-render.js"></script>
 <script src="/static/editor.js"></script>
+<script src="/static/tools.js"></script>
 </body>
 </html>
